@@ -10,7 +10,8 @@ import { inr, SECTOR_LABEL, storeById, type Product, type Requirement, type Stor
 import { Avatar, EASE_OUT, HeartButton, SectorTag } from "@/components/ui/kit";
 
 /* ── Product card ───────────────────────────────────────────────────── */
-export function ProductCard({ p, priority = false, className = "w-[236px] md:w-[264px]" }: { p: Product; priority?: boolean; className?: string }) {
+// Compact and quiet: photo, name, maker, minimum order, price and one small action.
+export function ProductCard({ p, priority = false, className = "w-[164px] md:w-[200px]" }: { p: Product; priority?: boolean; className?: string }) {
   const { saved, toggleSave, openEnquiry, threads, user } = useApp();
   const st = storeById(p.store);
   const asked = !!user && threads.some((t) => t.product === p.id);
@@ -20,37 +21,38 @@ export function ProductCard({ p, priority = false, className = "w-[236px] md:w-[
       <Link href={`/p/${p.id}`} className="absolute inset-0 z-0 rounded-[20px]" aria-label={`${p.name} by ${st.name}`} />
       {/* Image frame kept from the first build: square, 20px corners, zoom on hover */}
       <div className="zoom pointer-events-none relative aspect-square overflow-hidden rounded-[20px] bg-canvas">
-        <Image src={p.img} alt="" fill sizes="(min-width: 1024px) 264px, 236px" className="object-cover" priority={priority} />
-        <span className="badge absolute left-3 top-3">
-          {st.kind === "wholesaler" ? "Wholesaler" : <><BadgeCheck size={13} strokeWidth={2.5} className="text-ok" />{st.checks[0]} checked</>}
-        </span>
+        <Image src={p.img} alt="" fill sizes="(min-width: 768px) 200px, 164px" className="object-cover" priority={priority} />
       </div>
-      <HeartButton className="absolute right-2 top-2 z-10" on={isSaved} label={isSaved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
+      <HeartButton className="absolute right-1.5 top-1.5 z-10" size={20} on={isSaved} label={isSaved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
         onToggle={() => { const on = toggleSave(p.id); toast(on ? "Saved" : "Removed from saved", { description: on ? p.name : undefined, action: on ? { label: "View", onClick: () => (location.href = "/saved") } : undefined }); }} />
-      <div className="pointer-events-none relative mt-3 flex flex-1 flex-col">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="t-h3 line-clamp-1">{p.name}</h3>
-          <span className="t-small flex shrink-0 items-center gap-1 font-medium"><Star size={12} fill="currentColor" />{st.rating}</span>
-        </div>
-        <p className="t-small truncate text-gray">{st.name} · {st.city}</p>
-        <p className="t-small text-gray">Min {p.moq.toLocaleString("en-IN")} {p.moqUnit} · {p.lead}</p>
-        <p className="mt-1.5 text-[15px]">
-          {p.price === null ? <span className="font-semibold">Price on quote</span> : <><span className="font-semibold">{inr(p.price)}</span> <span className="text-gray">/ {p.unit}</span></>}
+      <div className="pointer-events-none relative mt-2.5 flex flex-1 flex-col">
+        <h3 className="line-clamp-1 text-[15px] font-semibold leading-snug">{p.name}</h3>
+        <p className="mt-0.5 flex items-center gap-1 text-[13px] text-gray">
+          <span className="truncate">{st.kind === "wholesaler" ? `${st.name}, wholesaler` : st.name}</span>
+          {st.kind !== "wholesaler" && <BadgeCheck size={13} strokeWidth={2.25} className="shrink-0 text-ok" aria-label={`${st.checks[0]} checked`} />}
         </p>
+        <p className="text-[13px] text-gray">Min {p.moq.toLocaleString("en-IN")} {p.moqUnit}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <p className="min-w-0 truncate text-[14px]">
+            {p.price === null ? <span className="font-semibold">On quote</span> : <><span className="font-semibold">{inr(p.price)}</span><span className="text-gray"> / {p.unit}</span></>}
+          </p>
+          <QuoteButton asked={asked} onClick={() => openEnquiry(p.id)} size="xs" />
+        </div>
       </div>
-      <QuoteButton asked={asked} onClick={() => openEnquiry(p.id)} />
     </article>
   );
 }
 
-export function QuoteButton({ asked, onClick, size = "sm" }: { asked: boolean; onClick: () => void; size?: "sm" | "lg" }) {
+export function QuoteButton({ asked, onClick, size = "sm" }: { asked: boolean; onClick: () => void; size?: "xs" | "sm" | "lg" }) {
+  const look = size === "xs"
+    ? `pointer-events-auto h-8 !min-h-8 shrink-0 !rounded-full !px-3 !text-[13px] ${asked ? "btn-soft" : "btn-line !border-hairline hover:!border-ink"}`
+    : `mt-3 ${size === "sm" ? "btn-sm" : "btn-lg btn-block"} ${asked ? "btn-soft" : size === "sm" ? "btn-line" : "btn-coral"}`;
   return (
-    <button type="button" onClick={onClick}
-      className={`btn relative z-10 mt-3 overflow-hidden ${size === "sm" ? "btn-sm" : "btn-lg btn-block"} ${asked ? "btn-soft" : size === "sm" ? "btn-line" : "btn-coral"}`}>
+    <button type="button" onClick={(e) => { e.preventDefault(); onClick(); }} className={`btn relative z-10 overflow-hidden ${look}`} aria-label={asked ? "Quote asked, ask again" : "Get quote"}>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={asked ? "a" : "b"} className="flex items-center gap-1.5"
+        <motion.span key={asked ? "a" : "b"} className="flex items-center gap-1"
           initial={{ y: 14, opacity: 0, filter: "blur(2px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} exit={{ y: -14, opacity: 0, filter: "blur(2px)" }} transition={{ duration: 0.22, ease: EASE_OUT }}>
-          {asked ? <><Check size={15} strokeWidth={2.75} className="text-ok" />Quote asked</> : "Get quote"}
+          {asked ? <><Check size={14} strokeWidth={2.75} className="text-ok" />{size === "xs" ? "Asked" : "Quote asked"}</> : size === "xs" ? "Quote" : "Get quote"}
         </motion.span>
       </AnimatePresence>
     </button>

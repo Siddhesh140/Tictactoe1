@@ -154,6 +154,7 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .rail::-webkit-scrollbar { display: none; }
 .rail > * { scroll-snap-align: start; }
+@media (min-width: 768px) { .rail { gap: 24px; } }
 .noscroll { scrollbar-width: none; }
 .noscroll::-webkit-scrollbar { display: none; }
 

@@ -24,7 +24,7 @@ export function Saved() {
             <Link href="/search" className="btn btn-coral mt-6">Browse products</Link>
           </div>
         ) : (
-          <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 lg:grid-cols-5">
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-12 lg:grid-cols-6">
             {items.map((p) => <li key={p.id} className="flex"><ProductCard p={p} className="w-full" /></li>)}
           </ul>
         )}

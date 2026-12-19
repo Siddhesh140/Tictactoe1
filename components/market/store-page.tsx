@@ -90,7 +90,7 @@ export function StorePage({ s }: { s: Store }) {
         <AnimatePresence mode="wait">
           <motion.div key={tab} className="pt-6" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.2, ease: EASE_OUT }}>
             {tab === "products" && (
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-12 lg:grid-cols-5">
                 {products.map((p) => <li key={p.id} className="flex"><ProductCard p={p} className="w-full" /></li>)}
               </ul>
             )}

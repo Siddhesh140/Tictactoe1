@@ -80,7 +80,7 @@ export function SearchPage() {
 
         {view === "products" ? (
           products.length ? (
-            <motion.ul layout className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
+            <motion.ul layout className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-12 lg:grid-cols-5 xl:grid-cols-6">
               <AnimatePresence initial={false}>
                 {products.map((p, i) => (
                   <motion.li key={p.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }} transition={{ duration: 0.26, ease: EASE_OUT, delay: Math.min(i, 8) * 0.025 }} className="flex">

@@ -26,14 +26,15 @@ export function ListingPreview({ p, company }: { p: Pick<Product, "name" | "pric
             <motion.div key="none" className="absolute inset-0 grid place-items-center text-gray" exit={{ opacity: 0 }}><Camera size={36} strokeWidth={1.5} /></motion.div>
           )}
         </AnimatePresence>
-        <span className="badge absolute left-3 top-3"><BadgeCheck size={13} strokeWidth={2.5} className="text-ok" />GST checked</span>
       </div>
-      <div className="mt-3">
-        <h3 className="t-h3 line-clamp-1">{p.name || "Your product name"}</h3>
-        <p className="t-small truncate text-gray">{company}</p>
-        <p className="t-small text-gray">Min {p.moq ? p.moq.toLocaleString("en-IN") : "–"} {p.moqUnit} · {p.lead || "– days"}</p>
-        <p className="mt-1.5 text-[15px]">{p.price ? <><span className="font-semibold">{inr(p.price)}</span> <span className="text-gray">/ {p.unit}</span></> : <span className="font-semibold">Price on quote</span>}</p>
-        <span className="btn btn-sm btn-line pointer-events-none mt-3 w-full">Get quote</span>
+      <div className="mt-2.5">
+        <h3 className="line-clamp-1 text-[15px] font-semibold leading-snug">{p.name || "Your product name"}</h3>
+        <p className="mt-0.5 flex items-center gap-1 text-[13px] text-gray"><span className="truncate">{company}</span><BadgeCheck size={13} strokeWidth={2.25} className="shrink-0 text-ok" /></p>
+        <p className="text-[13px] text-gray">Min {p.moq ? p.moq.toLocaleString("en-IN") : "–"} {p.moqUnit}</p>
+        <div className="flex items-center justify-between gap-2 pt-2">
+          <p className="min-w-0 truncate text-[14px]">{p.price ? <><span className="font-semibold">{inr(p.price)}</span><span className="text-gray"> / {p.unit}</span></> : <span className="font-semibold">On quote</span>}</p>
+          <span className="btn pointer-events-none h-8 !min-h-8 shrink-0 !rounded-full border-hairline !px-3 !text-[13px]">Quote</span>
+        </div>
       </div>
     </div>
   );

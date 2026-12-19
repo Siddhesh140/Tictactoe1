@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
+import { Providers } from "@/components/shell/shell";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
+const dm = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-dm", display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], weight: ["700"], variable: "--font-fraunces", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "BnS, where makers meet buyers",
-  description: "Buy straight from checked Indian makers of food, packaging and machined parts. Or list what you make for free and answer real orders.",
+  title: "BnS: buy direct from checked Indian factories",
+  description: "Food, packaging and machined parts straight from GST checked makers. No traders, no commission.",
 };
 
 export const viewport: Viewport = {
@@ -19,8 +20,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${fraunces.variable}`}>
-      <body>{children}</body>
+    <html lang="en-IN" className={`${dm.variable} ${fraunces.variable}`}>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

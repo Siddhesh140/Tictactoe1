@@ -1,10 +1,10 @@
-# BnS landing page
+# BnS marketplace prototype
 
-A rebuild of the bnscommunity.in landing page in Next.js, styled with the design.md reference (white and #f5f5f7 bands, one blue for actions, 28px cards, pill buttons). Motion follows Emil Kowalski's design-engineering rules. Copy is edited with the unslop rules.
+A clickable, UI-only prototype of the BnS marketplace: Market, Requirements, Sell, Socials and Messages, on phone and laptop. Built with Next.js, Tailwind and Motion.
 
-Buttons are previews. A click shows a toast that names the page it would open. "List products free" and "Join free" open a sign-up preview sheet, and search opens a search panel. Nothing is sent anywhere.
-
-Photos come from the BnS repo. Products, storefronts and requirements are demo data.
+- No backend. State lives in the browser (localStorage), so every flow works end to end: sign-up with an email code and GST check, enquiries, quotes, meetings, listings, requirements, posts.
+- Companies and people shown are examples.
+- The UX plan is in `docs/ux-plan.md`.
 
 ```
 npm install

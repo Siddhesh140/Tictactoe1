@@ -4,12 +4,26 @@
 // flow works end to end without a backend.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { SEED_THREADS, type Msg, type Post, type Product, type Requirement, type Thread } from "./data";
+import { SEED_THREADS, SELL_PHOTOS, type Kind, type Msg, type Post, type Product, type Requirement, type Store, type Thread } from "./data";
 
 export type User = { email: string; company: string; city: string; gst: string };
+export type Profile = { cover: string; about: string; sector: Kind; what: string; phone: string };
+
+export const DEFAULT_PROFILE: Profile = { cover: SELL_PHOTOS[0].img, about: "", sector: "food", what: "Food products", phone: "" };
+
+/** The signed-in company's storefront, shaped like any other store. */
+export function ownStore(u: User, p: Profile | null): Store {
+  const pr = p ?? DEFAULT_PROFILE;
+  return {
+    id: "me", name: u.company, kind: pr.sector, what: pr.what, city: u.city.split(",")[0], owner: "You", since: 2026,
+    checks: [u.gst.startsWith("UDYAM") ? "Udyam" : "GST"], reply: "New", rating: 0, reviews: 0, cover: pr.cover,
+    about: pr.about || "Add a few lines about your unit: what you make, your capacity and who you supply.", followers: 0,
+  };
+}
 
 type State = {
   user: User | null;
+  profile: Profile | null;
   member: boolean;
   saved: string[];
   following: string[];
@@ -26,6 +40,7 @@ type State = {
 
 const INITIAL: State = {
   user: null,
+  profile: null,
   member: false,
   saved: [],
   following: [],
@@ -58,6 +73,8 @@ type Ctx = State & {
   requireAuth: (reason: string, then?: () => void) => void;
   finishAuth: (u: User) => void;
   signOut: () => void;
+  saveProfile: (p: Profile, company?: string) => void;
+  myStore: Store | null;
   openEnquiry: (productId: string) => void;
   openQuote: (reqId: string) => void;
   toggleSave: (id: string) => boolean;
@@ -173,7 +190,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     closeSheet: () => { pending.current = null; setSheet(null); },
     requireAuth,
     finishAuth,
-    signOut: () => patch(() => ({ user: null, member: false })),
+    // Logging out keeps this device's demo data, like a real account would keep it on the server.
+    signOut: () => { setSheet(null); patch(() => ({ user: null })); },
+    saveProfile: (pr, company) => patch((p) => ({ profile: pr, user: p.user && company ? { ...p.user, company } : p.user })),
+    myStore: s.user ? ownStore(s.user, s.profile) : null,
     openEnquiry: (productId) => setSheet({ kind: "enquiry", productId }),
     openQuote: (reqId) => setSheet({ kind: "quote", reqId }),
     toggleSave: (id) => { const on = !stateRef.current.saved.includes(id); patch((p) => ({ saved: toggleIn(p.saved, id) })); return on; },

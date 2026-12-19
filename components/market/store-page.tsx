@@ -4,7 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { BadgeCheck, Check, Clock, MapPin, MessageCircle, Plus, Share, Star } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, Check, Clock, Eye, MapPin, MessageCircle, Pencil, Plus, Share, Star } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/lib/store";
 import { personForStore, POSTS, PRODUCTS, SECTOR_LABEL, type Store } from "@/lib/data";
@@ -12,6 +13,7 @@ import { Avatar, EASE_OUT, Tabs } from "@/components/ui/kit";
 import { ProductCard } from "@/components/cards/cards";
 import { PostCard } from "@/components/socials/post";
 import { PhoneTop } from "@/components/shell/shell";
+import { ListingPreview } from "@/components/sell/sell";
 
 const REVIEWS = [
   { who: "Purchase head, pump maker", stars: 5, text: "Parts matched the drawing on the first lot. Packed well.", when: "2 weeks ago" },
@@ -19,14 +21,15 @@ const REVIEWS = [
   { who: "Food brand, Indore", stars: 4, text: "Good quality. Delivery took 2 days longer than quoted.", when: "2 months ago" },
 ];
 
-export function StorePage({ s }: { s: Store }) {
+export function StorePage({ s, own }: { s: Store; own?: { onEdit: () => void } }) {
   const router = useRouter();
-  const { following, toggleFollow, requireAuth, sendEnquiry } = useApp();
+  const { following, toggleFollow, requireAuth, sendEnquiry, myProducts, myPosts } = useApp();
   const [tab, setTab] = useState<"products" | "about" | "posts" | "reviews">("products");
   const on = following.includes(s.id);
   const owner = personForStore(s.id);
-  const products = PRODUCTS.filter((p) => p.store === s.id);
-  const posts = POSTS.filter((p) => p.person === owner?.id);
+  const products = own ? myProducts : PRODUCTS.filter((p) => p.store === s.id);
+  const posts = own ? myPosts : POSTS.filter((p) => p.person === owner?.id);
+  const share = () => { navigator.clipboard?.writeText(location.href); toast("Link copied", { description: own ? "Send it to buyers on WhatsApp." : undefined }); };
   const followers = s.followers + (on ? 1 : 0);
 
   const message = () => requireAuth(`Join free to message ${s.name}.`, () => {
@@ -36,8 +39,11 @@ export function StorePage({ s }: { s: Store }) {
 
   return (
     <main className="page">
-      <PhoneTop back title={s.name} right={<button type="button" className="icon-btn" aria-label="Share" onClick={() => { navigator.clipboard?.writeText(location.href); toast("Link copied"); }}><Share size={19} /></button>} />
+      <PhoneTop back title={own ? "Your storefront" : s.name} right={<button type="button" className="icon-btn" aria-label="Share" onClick={share}><Share size={19} /></button>} />
       <div className="wrap pt-4 lg:pt-8">
+        {own && (
+          <p className="t-small mb-4 flex items-center gap-2 rounded-2xl bg-canvas px-4 py-3"><Eye size={17} className="shrink-0" />This is how buyers see your storefront.</p>
+        )}
         {/* Cover frame kept: 16:10 with 28px corners */}
         <div className="zoom relative aspect-[16/10] overflow-hidden rounded-[28px] bg-canvas md:aspect-[16/6]">
           <Image src={s.cover} alt="" fill priority sizes="100vw" className="object-cover" />
@@ -57,6 +63,12 @@ export function StorePage({ s }: { s: Store }) {
                 <span className="pill-soft">Since {s.since}</span>
               </div>
             </div>
+            {own ? (
+              <div className="flex gap-2">
+                <button type="button" className="btn btn-dark flex-1 md:flex-none" onClick={own.onEdit}><Pencil size={16} />Edit storefront</button>
+                <button type="button" className="btn btn-line flex-1 md:flex-none" onClick={share}><Share size={16} />Share</button>
+              </div>
+            ) : (
             <div className="flex gap-2">
               <button type="button" aria-pressed={on} onClick={() => { const v = toggleFollow(s.id); toast(v ? `Following ${s.name}` : "Unfollowed", { description: v ? "Their posts show up in Socials." : undefined }); }}
                 className={`btn flex-1 md:flex-none ${on ? "btn-soft" : "btn-dark"}`}>
@@ -68,10 +80,11 @@ export function StorePage({ s }: { s: Store }) {
               </button>
               <button type="button" className="btn btn-line flex-1 md:flex-none" onClick={message}><MessageCircle size={17} />Message</button>
             </div>
+            )}
           </div>
           <dl className="mt-6 grid grid-cols-4 rounded-2xl bg-canvas py-4 text-center">
             {[
-              [<><Star key="s" size={14} fill="currentColor" className="inline -mt-1" /> {s.rating}</>, `${s.reviews} reviews`],
+              [s.reviews ? <><Star key="s" size={14} fill="currentColor" className="inline -mt-1" /> {s.rating}</> : "New", `${s.reviews} reviews`],
               [<RollNum key="f" n={followers} />, "followers"],
               [products.length, "products"],
               [s.reply, "reply time"],
@@ -91,7 +104,15 @@ export function StorePage({ s }: { s: Store }) {
           <motion.div key={tab} className="pt-6" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.2, ease: EASE_OUT }}>
             {tab === "products" && (
               <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 md:grid-cols-4 md:gap-x-6 md:gap-y-12 lg:grid-cols-5">
-                {products.map((p) => <li key={p.id} className="flex"><ProductCard p={p} className="w-full" /></li>)}
+                {own ? products.map((p) => <li key={p.id}><ListingPreview p={p} company={s.name} /></li>)
+                  : products.map((p) => <li key={p.id} className="flex"><ProductCard p={p} className="w-full" /></li>)}
+                {own && (
+                  <li>
+                    <Link href="/sell/new" className="press grid aspect-square place-items-center rounded-[20px] border-2 border-dashed border-hairline text-gray hover:border-ink hover:text-ink">
+                      <span className="flex flex-col items-center gap-2"><Plus size={26} /><span className="t-small font-semibold">{products.length ? "Add a product" : "List your first product"}</span></span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             )}
             {tab === "about" && (
@@ -114,10 +135,15 @@ export function StorePage({ s }: { s: Store }) {
             )}
             {tab === "posts" && (
               <div className="mx-auto grid max-w-[600px] gap-4">
-                {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} />) : <p className="t-body py-10 text-center text-gray">No posts yet.</p>}
+                {posts.length ? posts.map((p) => <PostCard key={p.id} post={p} />) : (
+                  <div className="py-10 text-center"><p className="t-body text-gray">No posts yet.</p>{own && <Link href="/socials" className="btn btn-line mt-4">Post in Socials</Link>}</div>
+                )}
               </div>
             )}
-            {tab === "reviews" && (
+            {tab === "reviews" && s.reviews === 0 && (
+              <p className="t-body py-10 text-center text-gray">No reviews yet. Buyers can review you after their first order.</p>
+            )}
+            {tab === "reviews" && s.reviews > 0 && (
               <ul className="grid gap-4 md:grid-cols-3">
                 {REVIEWS.map((r) => (
                   <li key={r.text} className="rounded-2xl border border-hairline p-5">

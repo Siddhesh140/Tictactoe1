@@ -11,7 +11,7 @@ import { useApp } from "@/lib/store";
 import { REQUIREMENTS, SECTOR_LABEL, type Requirement, type Sector } from "@/lib/data";
 import { Confetti, EASE_OUT, Head, Rail, SectorTag, Tick, Wordmark } from "@/components/ui/kit";
 import { RequirementCard } from "@/components/cards/cards";
-import { PhoneTop } from "@/components/shell/shell";
+import { MeButton, PhoneTop } from "@/components/shell/shell";
 
 const SECTOR_IMG: Record<Sector, string> = { food: "/img/p-snacks.webp", packaging: "/img/packaging-pouch.webp", machining: "/img/p-cnc-shaft.webp" };
 
@@ -29,7 +29,7 @@ export function RequirementsBoard() {
     <main className="page">
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-white/95 px-4 backdrop-blur-md lg:hidden">
         <h1 className="flex items-baseline gap-2"><Wordmark className="text-[22px]" /><span className="text-[20px] font-bold tracking-tight">Requirements</span></h1>
-        <Link href="/requirements/new" className="icon-btn bg-coral text-white hover:!bg-coral-deep" aria-label="Post a requirement"><Plus size={20} /></Link>
+        <span className="flex items-center gap-2"><Link href="/requirements/new" className="icon-btn bg-coral text-white hover:!bg-coral-deep" aria-label="Post a requirement"><Plus size={20} /></Link><MeButton /></span>
       </div>
       <div className="wrap pt-2 lg:pt-10">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">

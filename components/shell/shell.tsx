@@ -5,8 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { ArrowLeft, ClipboardList, Heart, Menu, MessageCircle, Plus, Search, Sparkles, Store as StoreIcon } from "lucide-react";
-import { Toaster } from "sonner";
+import { ArrowLeft, ClipboardList, Heart, LogOut, Menu, MessageCircle, Plus, Search, Sparkles, Store as StoreIcon, UserRound } from "lucide-react";
+import { toast, Toaster } from "sonner";
 import { AppProvider, useApp } from "@/lib/store";
 import { Avatar, EASE_OUT, useMedia, Wordmark } from "@/components/ui/kit";
 import { AuthSheet } from "@/components/auth/auth-sheet";
@@ -30,7 +30,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 
 const MAIN = [
-  { href: "/", label: "Market", icon: StoreIcon, match: (p: string) => p === "/" || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/store") || p.startsWith("/saved") },
+  { href: "/", label: "Market", icon: StoreIcon, match: (p: string) => p === "/" || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/store/") || p.startsWith("/saved") },
   { href: "/requirements", label: "Requirements", icon: ClipboardList, match: (p: string) => p.startsWith("/requirements") },
   { href: "/socials", label: "Socials", icon: Sparkles, match: (p: string) => p.startsWith("/socials") },
 ];
@@ -108,6 +108,7 @@ function Badge({ n, bump, className = "" }: { n: number; bump: number; className
 
 function AccountMenu() {
   const { user, signOut, member } = useApp();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -127,15 +128,18 @@ function AccountMenu() {
         {open && (
           <motion.div className="absolute right-0 top-[calc(100%+8px)] w-64 origin-top-right overflow-hidden rounded-2xl bg-white py-2 shadow-[var(--shadow-pop)]"
             initial={{ opacity: 0, scale: 0.96, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12 } }} transition={{ duration: 0.18, ease: EASE_OUT }}>
-            <div className="border-b border-hairline px-4 pb-3 pt-1">
-              <p className="t-small truncate font-semibold">{user.company}</p>
-              <p className="t-micro truncate text-gray">{user.email}</p>
-              {member && <span className="pill-soft pill-coral mt-2">Member</span>}
-            </div>
-            {[["/messages", "Messages"], ["/saved", "Saved"], ["/sell", "Your seller hub"], ["/requirements/new", "Post a requirement"], ["/pricing", "Membership"]].map(([h, l]) => (
+            <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-hairline px-4 pb-3 pt-1 hover:bg-canvas">
+              <Avatar name={user.company} tone="me" size={40} />
+              <span className="min-w-0">
+                <span className="t-small block truncate font-semibold">{user.company}</span>
+                <span className="t-micro block truncate text-gray">{member ? "Member · " : ""}View profile</span>
+              </span>
+            </Link>
+            {[["/storefront", "Your storefront"], ["/sell", "Seller hub"], ["/messages", "Messages"], ["/saved", "Saved"], ["/requirements/new", "Post a requirement"], ["/pricing", "Membership"]].map(([h, l]) => (
               <Link key={h} href={h} onClick={() => setOpen(false)} className="block px-4 py-2.5 text-[15px] hover:bg-canvas">{l}</Link>
             ))}
-            <button type="button" className="block w-full border-t border-hairline px-4 py-2.5 text-left text-[15px] hover:bg-canvas" onClick={() => { signOut(); setOpen(false); }}>Sign out</button>
+            <button type="button" className="flex w-full items-center gap-2 border-t border-hairline px-4 pb-1 pt-3 text-left text-[15px] font-semibold text-coral-deep hover:bg-canvas"
+              onClick={() => { signOut(); setOpen(false); toast("Logged out"); router.push("/"); }}><LogOut size={17} />Log out</button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -186,6 +190,20 @@ function BottomTabs() {
   );
 }
 
+/* ── Profile button for phone headers ───────────────────────────────── */
+export function MeButton() {
+  const { user, requireAuth } = useApp();
+  const router = useRouter();
+  if (user) {
+    return <Link href="/account" className="press grid size-10 shrink-0 place-items-center" aria-label="Profile"><Avatar name={user.company} tone="me" size={32} /></Link>;
+  }
+  return (
+    <button type="button" className="icon-btn" aria-label="Profile" onClick={() => requireAuth("Join free to get your company profile and storefront.", () => router.push("/account"))}>
+      <UserRound size={21} />
+    </button>
+  );
+}
+
 /* ── Phone page header ──────────────────────────────────────────────── */
 export function PhoneTop({ title, back, right }: { title?: string; back?: string | true; right?: React.ReactNode }) {
   const router = useRouter();
@@ -196,7 +214,7 @@ export function PhoneTop({ title, back, right }: { title?: string; back?: string
       ) : <Link href="/" className="px-3"><Wordmark className="text-[22px]" /></Link>}
       {title && <h1 className="t-h3 min-w-0 flex-1 truncate">{title}</h1>}
       {!title && <span className="flex-1" />}
-      {right}
+      {right ?? (!back && <MeButton />)}
     </div>
   );
 }

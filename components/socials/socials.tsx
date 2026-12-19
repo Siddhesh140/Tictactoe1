@@ -11,6 +11,7 @@ import { COMMUNITIES, PEOPLE, PHOTO_CHOICES, POSTS, REQUIREMENTS, STORIES, perso
 import { Avatar, EASE_OUT, Sheet, Tabs, Wordmark } from "@/components/ui/kit";
 import { PersonRow } from "@/components/cards/cards";
 import { PostCard } from "./post";
+import { MeButton } from "@/components/shell/shell";
 
 type Tab = "foryou" | "following" | "communities" | "people";
 
@@ -27,7 +28,7 @@ export function Socials() {
       <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md lg:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <h1 className="flex items-baseline gap-2"><Wordmark className="text-[22px]" /><span className="text-[20px] font-bold tracking-tight">Socials</span></h1>
-          <button type="button" className="icon-btn bg-ink text-white hover:!bg-black" aria-label="New post" onClick={() => requireAuth("Join free to post in Socials.", () => setCompose(true))}><Plus size={20} /></button>
+          <span className="flex items-center gap-2"><button type="button" className="icon-btn bg-ink text-white hover:!bg-black" aria-label="New post" onClick={() => requireAuth("Join free to post in Socials.", () => setCompose(true))}><Plus size={20} /></button><MeButton /></span>
         </div>
       </div>
       <div className="wrap grid gap-8 pt-2 lg:grid-cols-[minmax(0,620px)_320px] lg:justify-center lg:pt-8">

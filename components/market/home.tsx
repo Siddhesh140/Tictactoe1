@@ -10,6 +10,7 @@ import { useApp } from "@/lib/store";
 import { CATEGORIES, HERO_PHOTO, POSTS, PRODUCTS, REQUIREMENTS, SECTORS, SELL_PHOTOS, STORES, STORIES, inr, personById, storeById } from "@/lib/data";
 import { Avatar, Head, Rail, Reveal, Wordmark } from "@/components/ui/kit";
 import { ProductCard, RequirementCard, StoreCard } from "@/components/cards/cards";
+import { MeButton } from "@/components/shell/shell";
 
 export function Home() {
   return (
@@ -60,7 +61,7 @@ function PhoneSearch() {
     <div className="sticky top-0 z-40 bg-white/95 px-4 pb-3 pt-[calc(12px+env(safe-area-inset-top))] backdrop-blur-md lg:hidden">
       <div className="mb-3 flex items-center justify-between">
         <Wordmark className="text-[24px]" />
-        <Link href="/saved" className="icon-btn" aria-label="Saved"><Heart size={20} /></Link>
+        <span className="flex items-center gap-1"><Link href="/saved" className="icon-btn" aria-label="Saved"><Heart size={20} /></Link><MeButton /></span>
       </div>
       <Link href="/search?focus=1" className="capsule press flex h-14 items-center gap-3 px-5">
         <Search size={18} strokeWidth={2.5} />

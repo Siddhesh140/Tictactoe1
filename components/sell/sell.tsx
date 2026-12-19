@@ -11,6 +11,7 @@ import { useApp } from "@/lib/store";
 import { inr, PHOTO_CHOICES, PLANS, REQUIREMENTS, SECTOR_LABEL, SELL_PHOTOS, type Product, type Sector } from "@/lib/data";
 import { Confetti, EASE_OUT, Head, Rail, Reveal, Tick, Wordmark } from "@/components/ui/kit";
 import { RequirementCard } from "@/components/cards/cards";
+import { MeButton } from "@/components/shell/shell";
 
 /* ── Listing preview: same square frame as a product card ───────────── */
 export function ListingPreview({ p, company }: { p: Pick<Product, "name" | "price" | "unit" | "moq" | "moqUnit" | "lead"> & { img: string | null }; company: string }) {
@@ -54,6 +55,7 @@ export function SellHub() {
     <main className="page">
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-white/95 px-4 backdrop-blur-md lg:hidden">
         <h1 className="flex items-baseline gap-2"><Wordmark className="text-[22px]" /><span className="text-[20px] font-bold tracking-tight">Seller hub</span></h1>
+        <MeButton />
       </div>
       <div className="wrap pt-2 lg:pt-10">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -102,7 +104,7 @@ export function SellHub() {
 function SellPitch() {
   return (
     <main className="page">
-      <div className="sticky top-0 z-40 flex h-14 items-center bg-white/95 px-4 backdrop-blur-md lg:hidden"><Wordmark className="text-[22px]" /></div>
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-white/95 px-4 backdrop-blur-md lg:hidden"><Wordmark className="text-[22px]" /><MeButton /></div>
       <div className="wrap pt-4 lg:pt-12">
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div>
@@ -284,7 +286,7 @@ export function Pricing() {
   const [picked, setPicked] = useState("one");
   return (
     <main className="page">
-      <div className="sticky top-0 z-40 flex h-14 items-center bg-white/95 px-4 backdrop-blur-md lg:hidden"><Wordmark className="text-[22px]" /></div>
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-white/95 px-4 backdrop-blur-md lg:hidden"><Wordmark className="text-[22px]" /><MeButton /></div>
       <div className="wrap max-w-[960px] pt-4 lg:pt-12">
         <h1 className="t-hero max-w-[12em]">Free to buy and list. Members quote.</h1>
         <p className="mt-3 text-[18px] text-gray">Pay once. No commission on any order, ever.</p>

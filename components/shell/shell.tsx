@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { ArrowLeft, ClipboardList, Heart, LogOut, Menu, MessageCircle, Plus, Search, Sparkles, Store as StoreIcon, UserRound } from "lucide-react";
+import { ArrowLeft, LogOut, Menu, Search } from "lucide-react";
+import { MarketIcon, MessagesIcon, ProfileIcon, RequirementsIcon, SavedIcon, SellIcon, SocialsIcon } from "@/components/ui/nav-icons";
 import { toast, Toaster } from "sonner";
 import { AppProvider, useApp } from "@/lib/store";
 import { Avatar, EASE_OUT, useMedia, Wordmark } from "@/components/ui/kit";
@@ -30,9 +31,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 
 const MAIN = [
-  { href: "/", label: "Market", icon: StoreIcon, match: (p: string) => p === "/" || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/store/") || p.startsWith("/saved") },
-  { href: "/requirements", label: "Requirements", icon: ClipboardList, match: (p: string) => p.startsWith("/requirements") },
-  { href: "/socials", label: "Socials", icon: Sparkles, match: (p: string) => p.startsWith("/socials") },
+  { href: "/", label: "Market", icon: MarketIcon, match: (p: string) => p === "/" || p.startsWith("/search") || p.startsWith("/p/") || p.startsWith("/store/") || p.startsWith("/saved") },
+  { href: "/requirements", label: "Requirements", icon: RequirementsIcon, match: (p: string) => p.startsWith("/requirements") },
+  { href: "/socials", label: "Socials", icon: SocialsIcon, match: (p: string) => p.startsWith("/socials") },
 ];
 
 /* Toasts sit at the top on phones so they never cover a sheet's button. */
@@ -66,9 +67,9 @@ function TopNav() {
         </form>
         <nav className="flex shrink-0 items-center gap-1">
           <Link href="/sell" className={`rounded-full px-4 py-2.5 text-[15px] font-semibold transition-colors hover:bg-canvas ${path.startsWith("/sell") ? "bg-canvas" : ""}`}>Sell on BnS</Link>
-          <Link href="/saved" className="icon-btn" aria-label="Saved"><Heart size={19} /></Link>
+          <Link href="/saved" className={`icon-btn ${path.startsWith("/saved") ? "text-coral" : ""}`} aria-label="Saved"><SavedIcon size={21} on={path.startsWith("/saved")} /></Link>
           <Link href="/messages" className="icon-btn relative" aria-label={`Messages${unread ? `, ${unread} unread` : ""}`} data-fly="messages">
-            <MessageCircle size={20} />
+            <MessagesIcon size={22} on={path.startsWith("/messages")} />
             <Badge n={unread} bump={bump} className="-right-0.5 -top-0.5" />
           </Link>
           {user ? <AccountMenu /> : (
@@ -82,7 +83,7 @@ function TopNav() {
           const Icon = m.icon;
           return (
             <Link key={m.href} href={m.href} className={`relative flex items-center gap-2 pb-3.5 text-[15px] font-semibold transition-colors ${on ? "text-ink" : "text-gray hover:text-ink"}`}>
-              <Icon size={18} strokeWidth={on ? 2.4 : 2} />{m.label}
+              <Icon size={20} on={on} />{m.label}
               {on && <motion.span layoutId="main-tab" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-ink" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
             </Link>
           );
@@ -157,9 +158,9 @@ function BottomTabs() {
   const tabs = [
     MAIN[0],
     MAIN[1],
-    { href: "/sell", label: "Sell", icon: Plus, match: (p: string) => p.startsWith("/sell") },
+    { href: "/sell", label: "Sell", icon: SellIcon, match: (p: string) => p.startsWith("/sell") },
     MAIN[2],
-    { href: "/messages", label: "Messages", icon: MessageCircle, match: (p: string) => p.startsWith("/messages") },
+    { href: "/messages", label: "Messages", icon: MessagesIcon, match: (p: string) => p.startsWith("/messages") },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-hairline bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden" aria-label="Main">
@@ -172,10 +173,10 @@ function BottomTabs() {
             <li key={t.href}>
               <Link href={t.href} className="press relative flex h-full flex-col items-center justify-center gap-1" data-fly={t.href === "/messages" ? "messages" : undefined} aria-current={on ? "page" : undefined}>
                 {sell ? (
-                  <span className={`grid size-10 place-items-center rounded-full text-white shadow-[0_4px_12px_rgb(255_56_92/0.35)] ${on ? "bg-coral-deep" : "bg-coral"}`}><Icon size={22} strokeWidth={2.5} /></span>
+                  <span className={`grid size-10 place-items-center rounded-full text-white shadow-[0_4px_12px_rgb(255_56_92/0.35)] ${on ? "bg-coral-deep" : "bg-coral"}`}><SellIcon size={22} on={on} /></span>
                 ) : (
                   <span className="relative">
-                    <Icon size={23} strokeWidth={on ? 2.4 : 1.9} className={on ? "text-coral" : "text-gray"} />
+                    <Icon size={25} on={on} className={on ? "text-coral" : "text-gray"} />
                     {t.href === "/messages" && <Badge n={unread} bump={bump} className="-right-2.5 -top-1.5" />}
                   </span>
                 )}
@@ -199,7 +200,7 @@ export function MeButton() {
   }
   return (
     <button type="button" className="icon-btn" aria-label="Profile" onClick={() => requireAuth("Join free to get your company profile and storefront.", () => router.push("/account"))}>
-      <UserRound size={21} />
+      <ProfileIcon size={23} />
     </button>
   );
 }

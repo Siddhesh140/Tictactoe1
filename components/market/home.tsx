@@ -78,7 +78,7 @@ function PhoneSearch() {
 /* ── Category circles (kept frame: 80/88px round) ───────────────────── */
 function Categories() {
   return (
-    <nav className="wrap mt-10 lg:mt-20" aria-label="Categories">
+    <nav className="wrap mt-10 lg:mt-14" aria-label="Categories">
       <div className="rail !gap-1 md:!gap-3">
         {CATEGORIES.map((c) => (
           <Link key={c.label} href={`/search?q=${encodeURIComponent(c.label)}`} className="press group flex w-[84px] flex-col items-center gap-2 text-center md:w-[100px]">

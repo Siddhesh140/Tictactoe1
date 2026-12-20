@@ -49,6 +49,24 @@ function TopNav() {
   const { user, requireAuth, unread, bump } = useApp();
   const [scrolled, setScrolled] = useState(false);
   const [q, setQ] = useState("");
+  /* On home the hero has the big search, so the header search waits
+     until the hero search scrolls out of view (Airbnb does the same). */
+  const [heroSearch, setHeroSearch] = useState(path === "/");
+  useEffect(() => {
+    if (path !== "/") { setHeroSearch(false); return; }
+    setHeroSearch(true);
+    let io: IntersectionObserver | null = null;
+    let tries = 0;
+    let raf = 0;
+    const attach = () => {
+      const el = document.getElementById("hero-search");
+      if (!el) { if (tries++ < 60) raf = requestAnimationFrame(attach); else setHeroSearch(false); return; }
+      io = new IntersectionObserver(([e]) => setHeroSearch(e.isIntersecting), { rootMargin: "-128px 0px 0px 0px" });
+      io.observe(el);
+    };
+    attach();
+    return () => { cancelAnimationFrame(raf); io?.disconnect(); };
+  }, [path]);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 4);
     on();
@@ -59,7 +77,7 @@ function TopNav() {
     <header className={`sticky top-0 z-50 hidden bg-white transition-shadow duration-200 lg:block ${scrolled ? "shadow-[0_1px_0_var(--color-hairline)]" : ""}`}>
       <div className="wrap flex h-[72px] items-center gap-6">
         <Link href="/" className="shrink-0" aria-label="BnS home"><Wordmark /></Link>
-        <form className="capsule mx-auto flex h-12 w-full max-w-[520px] items-center pl-5 pr-1.5" role="search"
+        <form className={`capsule mx-auto flex h-12 w-full max-w-[520px] items-center pl-5 pr-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${heroSearch ? "pointer-events-none translate-y-1 scale-[0.96] opacity-0" : ""}`} role="search" inert={heroSearch} aria-hidden={heroSearch || undefined}
           onSubmit={(e) => { e.preventDefault(); router.push(`/search?q=${encodeURIComponent(q)}`); }}>
           <Search size={16} className="shrink-0 text-gray" />
           <input value={q} onChange={(e) => setQ(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-gray" placeholder="Search sev, pouches, EN8 shafts…" aria-label="Search products" />

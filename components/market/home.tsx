@@ -11,6 +11,7 @@ import { CATEGORIES, HERO_PHOTO, POSTS, PRODUCTS, REQUIREMENTS, SECTORS, SELL_PH
 import { Avatar, Head, Rail, Reveal, Wordmark } from "@/components/ui/kit";
 import { ProductCard, RequirementCard, StoreCard } from "@/components/cards/cards";
 import { MeButton } from "@/components/shell/shell";
+import { Hero } from "@/components/market/hero";
 
 export function Home() {
   return (
@@ -71,73 +72,6 @@ function PhoneSearch() {
         </span>
       </Link>
     </div>
-  );
-}
-
-/* ── Hero: one line of value, a search, three sector photos ─────────── */
-function Hero() {
-  const router = useRouter();
-  const [what, setWhat] = useState("");
-  const [qty, setQty] = useState("");
-  const [city, setCity] = useState("");
-  const [focus, setFocus] = useState<string | null>(null);
-  return (
-    <section className="wrap pt-4 lg:pt-12">
-      <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:gap-12">
-        <div>
-          <p className="enter t-small inline-flex items-center gap-2 rounded-full bg-canvas px-3 py-1.5 font-semibold" style={{ ["--d" as string]: "0ms" }}>
-            <span className="flex -space-x-1.5">{["food", "packaging", "machining"].map((s) => <i key={s} className="dot ring-2 ring-canvas" data-s={s} />)}</span>
-            2,400 checked factories
-          </p>
-          <h1 className="enter t-hero mt-4" style={{ ["--d" as string]: "60ms" }}>Buy direct from checked Indian factories.</h1>
-          <p className="enter mt-4 text-[18px] leading-snug text-gray md:text-[20px]" style={{ ["--d" as string]: "120ms" }}>No traders in between. No commission on the order.</p>
-
-          {/* Laptop search: three fields and a round button */}
-          <form className="enter capsule mt-8 hidden h-[68px] items-center p-2 lg:flex" style={{ ["--d" as string]: "180ms" }} role="search"
-            onSubmit={(e) => { e.preventDefault(); router.push(`/search?q=${encodeURIComponent(what)}`); }}>
-            {[
-              { k: "what", label: "What", ph: "Sev, pouches, shafts", v: what, set: setWhat, w: "flex-[1.4]" },
-              { k: "qty", label: "How many", ph: "Add quantity", v: qty, set: setQty, w: "flex-1" },
-              { k: "city", label: "Deliver to", ph: "Your city", v: city, set: setCity, w: "flex-1" },
-            ].map((f, i) => (
-              <label key={f.k} className={`relative flex h-full min-w-0 cursor-text flex-col justify-center rounded-full px-5 transition-colors ${f.w} ${focus === f.k ? "bg-white shadow-[var(--shadow-pop)]" : focus ? "bg-canvas/0 hover:bg-canvas" : "hover:bg-canvas"}`}>
-                {i > 0 && focus !== f.k && <span className="absolute left-0 top-1/2 h-7 w-px -translate-y-1/2 bg-hairline" />}
-                <span className="t-micro font-bold">{f.label}</span>
-                <input value={f.v} onChange={(e) => f.set(e.target.value)} onFocus={() => setFocus(f.k)} onBlur={() => setFocus(null)} placeholder={f.ph} className="min-w-0 bg-transparent text-[15px] outline-none placeholder:text-gray" />
-              </label>
-            ))}
-            <motion.button type="submit" layout className="btn btn-coral ml-1 !h-12 !min-h-12 shrink-0 !rounded-full !px-4" transition={{ type: "spring", stiffness: 500, damping: 34 }} aria-label="Search">
-              <Search size={18} strokeWidth={2.75} />{focus && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }}>Search</motion.span>}
-            </motion.button>
-          </form>
-
-          <ul className="enter mt-6 flex flex-wrap gap-x-5 gap-y-2 lg:mt-8" style={{ ["--d" as string]: "240ms" }}>
-            {[[ShieldCheck, "GST or Udyam checked"], [MessageCircle, "Talk to the owner"], [Percent, "0% commission"]].map(([Icon, l]) => {
-              const I = Icon as typeof ShieldCheck;
-              return <li key={l as string} className="t-small flex items-center gap-1.5 font-semibold"><I size={17} className="text-ok" />{l as string}</li>;
-            })}
-          </ul>
-        </div>
-
-        {/* Sector photos: same frames as the first build (4:5 / 3:4, 28px corners, wipe-in) */}
-        <ul className="rail lg:!m-0 lg:grid-flow-row lg:grid-cols-3 lg:gap-4 lg:overflow-visible lg:!p-0">
-          {SECTORS.map((p, i) => (
-            <li key={p.key} className={`w-[56vw] max-w-[240px] lg:w-auto lg:max-w-none ${i === 1 ? "lg:translate-y-8" : ""}`}>
-              <Link href={`/search?s=${p.key}`}
-                className="press enter-img zoom relative block aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-canvas lg:aspect-[3/4]"
-                style={{ ["--d" as string]: `${220 + i * 110}ms` }}>
-                <Image src={p.img} alt={p.label} fill priority sizes="(min-width: 1024px) 20vw, 72vw" className="object-cover" style={{ objectPosition: p.pos }} />
-                <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
-                <span className="absolute inset-x-4 bottom-4 text-white">
-                  <span className="t-small flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-white/95 px-3 py-1.5 font-semibold text-ink backdrop-blur"><i className="dot" data-s={p.key} />{p.label}</span>
-                  <span className="t-small mt-2 block font-medium text-white/90">{p.line}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
   );
 }
 

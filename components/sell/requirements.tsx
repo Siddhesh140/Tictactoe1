@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -159,6 +159,25 @@ export function PostRequirement() {
   const [budget, setBudget] = useState("");
   const [detail, setDetail] = useState("");
   const [done, setDone] = useState<Requirement | null>(null);
+
+  /* Prefill from the home page quote box: ?what=...&qty=... */
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const what = q.get("what")?.trim();
+    const amount = q.get("qty")?.trim();
+    if (what) {
+      setTitle(what);
+      const w = what.toLowerCase();
+      if (/pouch|carton|box|label|laminate|tray|packing|bottle/.test(w)) setSector("packaging");
+      else if (/shaft|cast|cnc|bush|flange|turn|en\d|gear|machin|sheet|weld/.test(w)) setSector("machining");
+    }
+    if (amount) {
+      const n = amount.replace(/[^\d.]/g, "");
+      if (n) setQty(n);
+      const u = amount.replace(/[\d.,\s]/g, "").toLowerCase();
+      if (/pc|piece|nos/.test(u)) setUnit("pcs"); else if (/carton/.test(u)) setUnit("cartons"); else if (/box/.test(u)) setUnit("boxes");
+    }
+  }, []);
 
   const draft: Requirement = {
     id: `my-${Date.now()}`, sector, title: title.trim() || "What you need", buyerType: "Buyer", city: user?.city.split(",")[0] ?? "Your city",
